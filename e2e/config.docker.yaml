@@ -6,9 +6,10 @@ postgresql:
   database: postgres
   slot_name: test_slot
   publication_name: test_publication
+  schema: public
   tables:
-    - public.test
-    - table: public.syncgo_filter_pipeline
+    - test
+    - table: syncgo_filter_pipeline
       filter: "name != 'hidden'"
 search_engine:
   name: elasticsearch

@@ -61,6 +61,7 @@ type PostgreSQLConfig struct {
 	PublicationName string `yaml:"publication_name"`
 	SlotName        string `yaml:"slot_name"`
 	IDColumn        string `yaml:"id_column"`
+	Schema          string `yaml:"schema"`
 	// Tables is the list of tables added to the publication by the prepare
 	// command. Each entry may carry a row filter applied by PostgreSQL
 	// itself. Empty means the publication is managed externally.
@@ -158,6 +159,10 @@ func (c *Config) Validate() error {
 
 	if c.PostgreSQL.IDColumn == "" {
 		c.PostgreSQL.IDColumn = "id"
+	}
+
+	if c.PostgreSQL.Schema == "" {
+		return fmt.Errorf("postgresql.schema is required")
 	}
 
 	for i, t := range c.PostgreSQL.Tables {

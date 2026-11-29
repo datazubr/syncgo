@@ -6,6 +6,7 @@ postgresql:
   database: postgres
   slot_name: test_slot
   publication_name: test_publication
+  schema: public
 search_engine:
   name: elasticsearch
   address: http://localhost:9200

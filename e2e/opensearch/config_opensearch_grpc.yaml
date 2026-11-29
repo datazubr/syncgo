@@ -6,8 +6,9 @@ postgresql:
   database: postgres
   slot_name: test_slot
   publication_name: test_publication
+  schema: public
   tables:
-    - public.test
+    - test
 search_engine:
   name: opensearch
   address: http://localhost:9300

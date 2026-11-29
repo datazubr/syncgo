@@ -120,6 +120,16 @@ func TestConfig_Validate(t *testing.T) {
 			expectError: true,
 			errorMsg:    "postgresql.publication_name is required",
 		},
+		{
+			name: "missing schema",
+			config: Config{
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "Pub"},
+				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
+				Batcher:      BatcherConfig{Size: 100},
+			},
+			expectError: true,
+			errorMsg:    "postgresql.schema is required",
+		},
 	}
 
 	for _, tt := range tests {

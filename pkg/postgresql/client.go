@@ -21,7 +21,7 @@ const replicationPlugin = "pgoutput"
 // PublicationTable describes a table included in a publication, optionally
 // with a PostgreSQL row filter.
 type PublicationTable struct {
-	// Table is the schema-qualified table name (e.g. public.users).
+	// Table is the table name (e.g. users).
 	Table string
 	// Filter is an optional SQL row filter expression. Empty means no
 	// filter: all rows of the table are published.
