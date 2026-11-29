@@ -6,8 +6,9 @@ postgresql:
   database: postgres
   slot_name: sync_lifecycle_slot
   publication_name: sync_lifecycle_pub
+  schema: public
   tables:
-    - public.sync_lifecycle_rows
+    - sync_lifecycle_rows
 search_engine:
   name: elasticsearch
   address: http://localhost:9200
