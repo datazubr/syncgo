@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -17,7 +18,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "valid config with elasticsearch",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -26,7 +27,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "valid config with opensearch",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: opensearch, Address: "http://localhost:9300"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -35,7 +36,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "invalid config - opensearch with no addresses",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: ""},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -45,7 +46,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "no search engine name",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Address: ""},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -55,7 +56,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "wrong search engine name",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: "test"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -65,7 +66,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "grpc for elastic",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "test", GRPC: &OpenSearchGRPCConfig{Host: ""}},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -75,7 +76,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher size zero defaults to 100",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 0},
 			},
@@ -84,7 +85,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher size negative defaults to 100",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: -1},
 			},
@@ -93,7 +94,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher flush interval zero defaults to 50ms",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 100, FlushInterval: 0},
 			},
@@ -119,6 +120,16 @@ func TestConfig_Validate(t *testing.T) {
 			expectError: true,
 			errorMsg:    "postgresql.publication_name is required",
 		},
+		{
+			name: "missing schema",
+			config: Config{
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "Pub"},
+				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
+				Batcher:      BatcherConfig{Size: 100},
+			},
+			expectError: true,
+			errorMsg:    "postgresql.schema is required",
+		},
 	}
 
 	for _, tt := range tests {
@@ -143,7 +154,7 @@ func TestConfig_Validate(t *testing.T) {
 
 func TestConfig_BatcherDefaults(t *testing.T) {
 	cfg := &Config{
-		PostgreSQL:   PostgreSQLConfig{SlotName: "wasd", PublicationName: "wasd"},
+		PostgreSQL:   PostgreSQLConfig{SlotName: "wasd", PublicationName: "wasd", Schema: "public"},
 		SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 		Batcher:      BatcherConfig{Size: 0, FlushInterval: 0},
 	}
@@ -177,6 +188,7 @@ postgresql:
   database: testdb
   slot_name: test
   publication_name: pglogrepl_demo
+  schema: public
 search_engine:
   name: elasticsearch
   address: http://localhost:9200
@@ -198,6 +210,7 @@ postgresql:
   database: mydb
   slot_name: test
   publication_name: pglogrepl_demo
+  schema: public
 search_engine:
   name: opensearch
   address: http://localhost:9300
@@ -230,6 +243,7 @@ postgresql:
   host: localhost
   port: "5432"
   database: testdb
+  schema: public
 elasticsearch:
   address: http://localhost:9200
 opensearch:
@@ -247,6 +261,7 @@ postgresql:
   host: localhost
   port: "5432"
   database: testdb
+  schema: public
 `,
 			expectError: true,
 			errorMsg:    "config validation failed",
@@ -314,6 +329,125 @@ postgresql:
 					t.Errorf("expected config but got nil")
 					return
 				}
+			}
+		})
+	}
+}
+
+func TestLoadFromYAML_Tables(t *testing.T) {
+	tests := []struct {
+		name         string
+		yamlContent  string
+		expectError  bool
+		errorMsg     string
+		expectTables []PublicationTable
+	}{
+		{
+			name: "plain string tables",
+			yamlContent: `
+postgresql:
+  slot_name: test
+  publication_name: pub
+  schema: public
+  tables:
+    - users
+    - orders
+search_engine:
+  name: elasticsearch
+  address: http://localhost:9200
+`,
+			expectTables: []PublicationTable{{Table: "users"}, {Table: "orders"}},
+		},
+		{
+			name: "mapping tables with filters",
+			yamlContent: `
+postgresql:
+  slot_name: test
+  publication_name: pub
+  schema: public
+  tables:
+    - table: users
+      filter: "region = 'eu'"
+    - table: orders
+      filter: status != 'archived'
+search_engine:
+  name: elasticsearch
+  address: http://localhost:9200
+`,
+			expectTables: []PublicationTable{
+				{Table: "users", Filter: "region = 'eu'"},
+				{Table: "orders", Filter: "status != 'archived'"},
+			},
+		},
+		{
+			name: "mixed forms",
+			yamlContent: `
+postgresql:
+  slot_name: test
+  publication_name: pub
+  schema: public
+  tables:
+    - users
+    - table: orders
+      filter: "amount > 100"
+search_engine:
+  name: elasticsearch
+  address: http://localhost:9200
+`,
+			expectTables: []PublicationTable{
+				{Table: "users"},
+				{Table: "orders", Filter: "amount > 100"},
+			},
+		},
+		{
+			name: "table entry without table name",
+			yamlContent: `
+postgresql:
+  slot_name: test
+  publication_name: pub
+  schema: public
+  tables:
+    - filter: "id > 1"
+search_engine:
+  name: elasticsearch
+  address: http://localhost:9200
+`,
+			expectError: true,
+			errorMsg:    "postgresql.tables[0]: table name is required",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tmpFile, err := os.CreateTemp("", "test-config-tables-*.yaml")
+			if err != nil {
+				t.Fatalf("failed to create temp file: %v", err)
+			}
+			testPath := tmpFile.Name()
+			defer func() { _ = os.Remove(testPath) }()
+
+			if err := tmpFile.Close(); err != nil {
+				t.Fatalf("failed to close temp file: %v", err)
+			}
+			if err := os.WriteFile(testPath, []byte(tt.yamlContent), 0644); err != nil {
+				t.Fatalf("failed to write test file: %v", err)
+			}
+
+			cfg, err := LoadFromYAML(testPath)
+			if tt.expectError {
+				if err == nil {
+					t.Fatal("expected error but got nil")
+				}
+				if !strings.Contains(err.Error(), tt.errorMsg) {
+					t.Errorf("expected error message to contain %q, got %q", tt.errorMsg, err.Error())
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if !reflect.DeepEqual(cfg.PostgreSQL.Tables, tt.expectTables) {
+				t.Errorf("expected tables %+v, got %+v", tt.expectTables, cfg.PostgreSQL.Tables)
 			}
 		})
 	}

@@ -37,7 +37,8 @@ func prepareConfig() *config.Config {
 			PublicationName: "sync_prepare_pub",
 			SlotName:        "sync_prepare_slot",
 			IDColumn:        "id",
-			Tables:          []string{"public." + prepareTable},
+			Schema:          "public",
+			Tables:          []config.PublicationTable{{Table: prepareTable}},
 		},
 		SearchEngine: config.SearchEngineConfig{
 			Name:    "elasticsearch",
