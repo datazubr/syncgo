@@ -28,7 +28,7 @@ const (
 func filteredConfig(base *config.Config) *config.Config {
 	filtered := *base
 	filtered.PostgreSQL.Tables = []config.PublicationTable{
-		{Table: "public." + filterTable, Filter: "name != 'hidden'"},
+		{Table: filterTable, Filter: "name != 'hidden'"},
 	}
 	// Distinct publication, slot and index so the test does not clash with
 	// the shared-configuration tests running in parallel.

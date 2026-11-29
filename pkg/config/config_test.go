@@ -18,7 +18,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "valid config with elasticsearch",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -27,7 +27,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "valid config with opensearch",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: opensearch, Address: "http://localhost:9300"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -36,7 +36,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "invalid config - opensearch with no addresses",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: ""},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -46,7 +46,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "no search engine name",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Address: ""},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -56,7 +56,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "wrong search engine name",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: "test"},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -66,7 +66,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "grpc for elastic",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "test", GRPC: &OpenSearchGRPCConfig{Host: ""}},
 				Batcher:      BatcherConfig{Size: 100},
 			},
@@ -76,7 +76,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher size zero defaults to 100",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 0},
 			},
@@ -85,7 +85,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher size negative defaults to 100",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: -1},
 			},
@@ -94,7 +94,7 @@ func TestConfig_Validate(t *testing.T) {
 		{
 			name: "batcher flush interval zero defaults to 50ms",
 			config: Config{
-				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo"},
+				PostgreSQL:   PostgreSQLConfig{SlotName: "test", PublicationName: "pglogrepl_demo", Schema: "public"},
 				SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 				Batcher:      BatcherConfig{Size: 100, FlushInterval: 0},
 			},
@@ -154,7 +154,7 @@ func TestConfig_Validate(t *testing.T) {
 
 func TestConfig_BatcherDefaults(t *testing.T) {
 	cfg := &Config{
-		PostgreSQL:   PostgreSQLConfig{SlotName: "wasd", PublicationName: "wasd"},
+		PostgreSQL:   PostgreSQLConfig{SlotName: "wasd", PublicationName: "wasd", Schema: "public"},
 		SearchEngine: SearchEngineConfig{Name: elasticsearch, Address: "http://localhost:9200"},
 		Batcher:      BatcherConfig{Size: 0, FlushInterval: 0},
 	}
@@ -188,6 +188,7 @@ postgresql:
   database: testdb
   slot_name: test
   publication_name: pglogrepl_demo
+  schema: public
 search_engine:
   name: elasticsearch
   address: http://localhost:9200
@@ -209,6 +210,7 @@ postgresql:
   database: mydb
   slot_name: test
   publication_name: pglogrepl_demo
+  schema: public
 search_engine:
   name: opensearch
   address: http://localhost:9300
@@ -241,6 +243,7 @@ postgresql:
   host: localhost
   port: "5432"
   database: testdb
+  schema: public
 elasticsearch:
   address: http://localhost:9200
 opensearch:
@@ -258,6 +261,7 @@ postgresql:
   host: localhost
   port: "5432"
   database: testdb
+  schema: public
 `,
 			expectError: true,
 			errorMsg:    "config validation failed",
@@ -344,9 +348,10 @@ func TestLoadFromYAML_Tables(t *testing.T) {
 postgresql:
   slot_name: test
   publication_name: pub
+  schema: public
   tables:
-    - public.users
-    - public.orders
+    - users
+    - orders
 search_engine:
   name: elasticsearch
   address: http://localhost:9200
@@ -359,10 +364,11 @@ search_engine:
 postgresql:
   slot_name: test
   publication_name: pub
+  schema: public
   tables:
-    - table: public.users
+    - table: users
       filter: "region = 'eu'"
-    - table: public.orders
+    - table: orders
       filter: status != 'archived'
 search_engine:
   name: elasticsearch
@@ -379,9 +385,10 @@ search_engine:
 postgresql:
   slot_name: test
   publication_name: pub
+  schema: public
   tables:
-    - public.users
-    - table: public.orders
+    - users
+    - table: orders
       filter: "amount > 100"
 search_engine:
   name: elasticsearch
@@ -398,6 +405,7 @@ search_engine:
 postgresql:
   slot_name: test
   publication_name: pub
+  schema: public
   tables:
     - filter: "id > 1"
 search_engine:
