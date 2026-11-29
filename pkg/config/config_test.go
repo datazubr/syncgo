@@ -356,7 +356,7 @@ search_engine:
   name: elasticsearch
   address: http://localhost:9200
 `,
-			expectTables: []PublicationTable{{Table: "public.users"}, {Table: "public.orders"}},
+			expectTables: []PublicationTable{{Table: "users"}, {Table: "orders"}},
 		},
 		{
 			name: "mapping tables with filters",
@@ -375,8 +375,8 @@ search_engine:
   address: http://localhost:9200
 `,
 			expectTables: []PublicationTable{
-				{Table: "public.users", Filter: "region = 'eu'"},
-				{Table: "public.orders", Filter: "status != 'archived'"},
+				{Table: "users", Filter: "region = 'eu'"},
+				{Table: "orders", Filter: "status != 'archived'"},
 			},
 		},
 		{
@@ -395,8 +395,8 @@ search_engine:
   address: http://localhost:9200
 `,
 			expectTables: []PublicationTable{
-				{Table: "public.users"},
-				{Table: "public.orders", Filter: "amount > 100"},
+				{Table: "users"},
+				{Table: "orders", Filter: "amount > 100"},
 			},
 		},
 		{
