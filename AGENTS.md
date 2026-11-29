@@ -1,6 +1,7 @@
 ## What this is
 
-SyncGo is a Go implementation of [PGSync](https://pgsync.com/): it consumes PostgreSQL logical replication (WAL via `pgoutput`) and writes changes to Elasticsearch or OpenSearch in batches. Distributed as a binary (`cmd/syncgo`), configured via YAML.
+SyncGo is is a tool for continuously synchronizing changes from PostgreSQL to Elasticsearch or OpenSearch.
+It consumes PostgreSQL logical replication (WAL via `pgoutput`) and writes changes to Elasticsearch or OpenSearch in batches. Distributed as a binary (`cmd/syncgo`), configured via YAML.
 
 ## Commands
 
