@@ -125,7 +125,7 @@ func createSlotWithInitialCopy(ctx context.Context, cfg *config.Config, adminCon
 		}
 	}()
 
-	consistentPoint, snapshotName, err := postgresql.CreateReplicationSlotWithSnapshot(ctx, replicationConn.PgConn(), cfg.PostgreSQL.SlotName)
+	consistentPoint, snapshotName, err := replicationConn.CreateReplicationSlotWithSnapshot(ctx, replicationConn.PgConn(), cfg.PostgreSQL.SlotName)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == pgerrcode.DuplicateObject {

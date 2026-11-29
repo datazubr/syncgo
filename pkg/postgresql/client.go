@@ -263,10 +263,9 @@ func (c *Client) EnsureReplicationSlot(ctx context.Context, slotName string) err
 //
 // Returns the slot's consistent point (the LSN to start streaming from) and
 // the exported snapshot name.
-func CreateReplicationSlotWithSnapshot(ctx context.Context, conn *pgconn.PgConn, slotName string) (consistentPoint string, snapshotName string, err error) {
+func (c *Client) CreateReplicationSlotWithSnapshot(ctx context.Context, conn *pgconn.PgConn, slotName string) (consistentPoint string, snapshotName string, err error) {
 	result, err := pglogrepl.CreateReplicationSlot(ctx, conn, slotName, replicationPlugin, pglogrepl.CreateReplicationSlotOptions{
-		SnapshotAction: "EXPORT_SNAPSHOT",
-		Mode:           pglogrepl.LogicalReplication,
+		Mode: pglogrepl.LogicalReplication,
 	})
 	if err != nil {
 		return "", "", fmt.Errorf("failed to create replication slot %q with snapshot: %w", slotName, err)

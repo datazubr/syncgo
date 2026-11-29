@@ -73,13 +73,13 @@ func copyInitialData(ctx context.Context, cfg *config.Config, snapshotName strin
 
 	total := 0
 	for _, table := range cfg.PostgreSQL.Tables {
-		n, err := copyTable(ctx, pgConn, client, cfg.PostgreSQL.IDColumn, table)
+		n, err := copyTable(ctx, pgConn, client, cfg.PostgreSQL.IDColumn, cfg.PostgreSQL.Schema, table.Table)
 		if err != nil {
 			return fmt.Errorf("failed to copy table %q: %w", table, err)
 		}
 		total += n
 		slog.Info("copied table",
-			slog.String("table", table),
+			slog.String("table", table.Table),
 			slog.Int("rows", n),
 		)
 	}
@@ -91,8 +91,8 @@ func copyInitialData(ctx context.Context, cfg *config.Config, snapshotName strin
 
 // copyTable streams one table in batches of copyBatchSize rows and indexes
 // each batch into the search engine. Returns the number of indexed rows.
-func copyTable(ctx context.Context, pgConn *postgresql.Client, client *search_engine_client.Client, idColumn string, table string) (int, error) {
-	names, err := tableColumnNames(ctx, pgConn, table)
+func copyTable(ctx context.Context, pgConn *postgresql.Client, client *search_engine_client.Client, idColumn, schema, table string) (int, error) {
+	names, err := tableColumnNames(ctx, pgConn, schema, table)
 	if err != nil {
 		return 0, err
 	}
@@ -100,7 +100,7 @@ func copyTable(ctx context.Context, pgConn *postgresql.Client, client *search_en
 	// Use a cursor-less streaming query: SELECT * with the column order
 	// taken from information_schema.
 	rows, err := pgConn.Query(ctx,
-		fmt.Sprintf("SELECT * FROM %s", postgresql.QuoteQualifiedIdent(table)))
+		fmt.Sprintf("SELECT * FROM %s", postgresql.QuoteQualifiedIdent(fmt.Sprintf("%s.%s", schema, table))))
 	if err != nil {
 		return 0, err
 	}
@@ -162,10 +162,10 @@ func copyTable(ctx context.Context, pgConn *postgresql.Client, client *search_en
 }
 
 // tableColumnNames returns the column names of the given table in order.
-func tableColumnNames(ctx context.Context, pgConn *postgresql.Client, table string) ([]string, error) {
+func tableColumnNames(ctx context.Context, pgConn *postgresql.Client, schema, table string) ([]string, error) {
 	rows, err := pgConn.Query(ctx,
 		"SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = $2 ORDER BY ordinal_position",
-		schemaOf(table), bareTableName(table))
+		schema, bareTableName(table))
 	if err != nil {
 		return nil, err
 	}
@@ -180,18 +180,6 @@ func tableColumnNames(ctx context.Context, pgConn *postgresql.Client, table stri
 	}
 
 	return names, nil
-}
-
-// schemaOf extracts the schema part of a possibly schema-qualified table
-// name, defaulting to "public".
-func schemaOf(table string) string {
-	for i := len(table) - 1; i >= 0; i-- {
-		if table[i] == '.' {
-			return table[:i]
-		}
-	}
-
-	return "public"
 }
 
 // bareTableName strips the schema qualifier from a table name.
